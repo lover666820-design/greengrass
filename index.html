@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Green Grass 氣質美甲系統</title>
+    <style>
+        :root {
+            --bg-oat: #F5F2ED;      
+            --card-white: #FFFFFF;
+            --text-charcoal: #4A4A4A;
+            --accent-gold: #C2A378;  
+            --input-border: #E0DCD6;
+        }
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: var(--bg-oat); color: var(--text-charcoal); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 450px; margin: auto; background: var(--card-white); padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        h2 { text-align: center; color: var(--accent-gold); font-weight: 300; letter-spacing: 4px; margin: 0; }
+        .brand-sub { text-align: center; color: #B0AAA3; font-size: 0.8em; margin-bottom: 20px; }
+        
+        .mode-switch { display: flex; gap: 10px; margin-bottom: 20px; }
+        .mode-btn { flex: 1; padding: 12px; border: 1px solid var(--input-border); border-radius: 10px; cursor: pointer; font-size: 14px; background: transparent; color: #888; }
+        .active-res { background: #97A9BD !important; color: white !important; border: none; }
+        .active-pay { background: var(--accent-gold) !important; color: white !important; border: none; }
+
+        .section { margin-bottom: 15px; border-bottom: 1px solid #F0EFEA; padding-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 13px; color: #888; letter-spacing: 1px; }
+        
+        select, input, textarea { width: 100%; padding: 10px; border: 1px solid var(--input-border); border-radius: 8px; background: #FCFBFA; color: var(--text-charcoal); font-size: 15px; box-sizing: border-box; }
+        
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .item-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .num-input { width: 60px !important; padding: 5px !important; text-align: center; }
+        
+        .total-box { background: var(--bg-oat); color: var(--accent-gold); padding: 20px; border-radius: 15px; text-align: center; border: 1px solid #EAE5DD; }
+        .total-amount { font-size: 2.2em; font-weight: 300; }
+        
+        .btn-save { display: block; width: 100%; padding: 16px; background-color: var(--text-charcoal); color: white; border: none; border-radius: 12px; font-size: 16px; margin-top: 20px; cursor: pointer; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Green Grass</h2>
+    <div class="brand-sub">Nail Art Studio</div>
+
+    <div class="mode-switch">
+        <button id="btnRes" class="mode-btn active-res" onclick="setMode('預約')">📅 預約模式</button>
+        <button id="btnPay" class="mode-btn" onclick="setMode('結帳')">💰 結帳模式</button>
+    </div>
+
+    <div class="section">
+        <label>預約日期與時間</label>
+        <div class="grid-row">
+            <input type="date" id="resDate">
+            <input type="time" id="resTime">
+        </div>
+        <label style="margin-top: 10px;">顧客姓名</label>
+        <input type="text" id="custName" placeholder="輸入姓名">
+    </div>
+    
+    <div class="section">
+        <label>主要項目 (凝膠/保養)</label>
+        <div class="grid-row">
+            <select id="part" onchange="calculate()">
+                <option value="hand">手部服務</option>
+                <option value="foot">足部服務</option>
+            </select>
+            <select id="mainStyle" onchange="calculate()">
+                <option value="none">不加凝膠</option>
+                <option value="simple">單色凝膠</option>
+                <option value="special">特殊凝膠</option>
+                <option value="french">法式 / 漸層腮紅</option>
+            </select>
+        </div>
+        <select id="careStyle" onchange="calculate()">
+            <option value="none">不加保養</option>
+            <option value="basic">基礎保養</option>
+            <option value="deep">深層保養</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label>卸甲項目</label>
+        <select id="removal" onchange="calculate()">
+            <option value="none">不需卸甲</option>
+            <option value="stay_own">卸甲續作 (本店) $200</option>
+            <option value="stay_other">卸甲續作 (他店) $300</option>
+            <option value="out_own">卸甲不續作 (本店) $500</option>
+            <option value="out_other">卸甲不續作 (他店) $600</option>
+        </select>
+    </div>
+
+    <div class="section">
+        <label>增補細項</label>
+        <div class="item-row"><span>補甲 ($100/指)</span><input type="number" id="fixCount" class="num-input" value="0" onchange="calculate()"></div>
+        <div class="item-row"><span>延甲 ($100up/指)</span><input type="number" id="extCount" class="num-input" value="0" onchange="calculate()"></div>
+        <div class="item-row"><span>跳色 ($100/色)</span><input type="number" id="colorCount" class="num-input" value="0" onchange="calculate()"></div>
+        <div class="item-row"><span>造型/飾品 (累計金額)</span><input type="number" id="artPrice" class="num-input" value="0" step="50" onchange="calculate()"></div>
+        <div class="item-row"><span>結構加厚 (+$200)</span><input type="checkbox" id="thickening" onchange="calculate()" style="width:20px;height:20px;"></div>
+    </div>
+
+    <div class="section" style="border:none;">
+        <label>備註</label>
+        <textarea id="note" placeholder="款式或特殊需求紀錄..."></textarea>
+    </div>
+
+    <div class="total-box">
+        <div style="font-size:12px; color:#B0AAA3;">TOTAL AMOUNT</div>
+        <div class="total-amount">$ <span id="totalDisplay">0</span></div>
+    </div>
+
+    <button class="btn-save" onclick="saveData()">確認並儲存紀錄</button>
+</div>
+
+<script>
+    let currentMode = '預約';
+    const prices = {
+        gel: {
+            hand: { simple: 700, special: 800, french: 1000 },
+            foot: { simple: 900, special: 1000, french: 1200 }
+        },
+        care: {
+            hand: { basic: 300, deep: 800 },
+            foot: { basic: 500, deep: 1500 }
+        },
+        removal: {
+            stay_own: 200, stay_other: 300, out_own: 500, out_other: 600
+        }
+    };
+
+    // 自動填入今日日期與目前時間
+    function initDateTime() {
+        const now = new Date();
+        const dateInput = document.getElementById('resDate');
+        const timeInput = document.getElementById('resTime');
+        
+        dateInput.value = now.toISOString().split('T')[0];
+        timeInput.value = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    }
+
+    function setMode(mode) {
+        currentMode = mode;
+        document.getElementById('btnRes').className = mode === '預約' ? 'mode-btn active-res' : 'mode-btn';
+        document.getElementById('btnPay').className = mode === '結帳' ? 'mode-btn active-pay' : 'mode-btn';
+    }
+
+    function calculate() {
+        let total = 0;
+        const part = document.getElementById('part').value;
+        const main = document.getElementById('mainStyle').value;
+        const care = document.getElementById('careStyle').value;
+        const remove = document.getElementById('removal').value;
+
+        if (main !== 'none') total += prices.gel[part][main];
+        if (care !== 'none') total += prices.care[part][care];
+        if (remove !== 'none') total += prices.removal[remove];
+
+        total += (Number(document.getElementById('fixCount').value) * 100);
+        total += (Number(document.getElementById('extCount').value) * 100);
+        total += (Number(document.getElementById('colorCount').value) * 100);
+        total += Number(document.getElementById('artPrice').value);
+        if (document.getElementById('thickening').checked) total += 200;
+
+        document.getElementById('totalDisplay').innerText = total;
+    }
+
+    function saveData() {
+        const name = document.getElementById('custName').value;
+        const dateVal = document.getElementById('resDate').value;
+        const timeVal = document.getElementById('resTime').value;
+        if (!name) { alert("請填寫姓名"); return; }
+        
+        const total = document.getElementById('totalDisplay').innerText;
+        const note = document.getElementById('note').value;
+        const summary = `${document.getElementById('part').options[document.getElementById('part').selectedIndex].text} ${document.getElementById('mainStyle').options[document.getElementById('mainStyle').selectedIndex].text}`;
+        
+        const baseUrl = "https://docs.google.com/forms/d/e/1FAIpQLSd5P18Ii5JtE5H8gjyMtWceIyiaRbFYEID0wusiKPeOh9m0OQ/viewform";
+        const url = `${baseUrl}?usp=pp_url` +
+                    `&entry.1038215785=${encodeURIComponent(currentMode)}` +
+                    `&entry.2071975924=${encodeURIComponent(name)}` +
+                    `&entry.467865962=${encodeURIComponent(summary)}` +
+                    `&entry.119852267=${total}` +
+                    `&entry.1537946778=${encodeURIComponent(note)}` +
+                    `&entry.578063571=${dateVal}` + 
+                    `&entry.1560171574=${timeVal}`;
+
+        window.open(url, '_blank');
+    }
+    
+    initDateTime();
+    calculate();
+</script>
+
+</body>
+</html>
